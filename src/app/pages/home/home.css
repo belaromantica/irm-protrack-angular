@@ -1,0 +1,386 @@
+
+
+
+
+/* ===== HOME COMPONENT - PERFECT CENTERED DESIGN WITH CAROUSEL ===== */
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.home-container {
+  min-height: 100vh;
+  background-color: #ffffff;
+  overflow-x: hidden;
+  position: relative;
+}
+
+.home-bg-svg {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
+}
+
+.home-wrapper {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  justify-content: center;  /* Centre les sections horizontalement */
+  align-items: stretch;     /* Étire les sections pour remplir la hauteur */
+}
+
+/* --- SECTION GAUCHE (CONTENU PRINCIPAL) --- */
+.home-left {
+  width: 100%;
+  display: flex;
+  justify-content: center;  /* Centre le contenu horizontalement */
+  padding: 4rem 2rem;
+  transition: width 0.6s ease, padding 0.6s ease;
+  z-index: 10;
+  flex-shrink: 0;  /* Empêche la compression */
+}
+
+/* Quand l'auth est visible, on réduit la gauche */
+.auth-visible .home-left {
+  width: 60%;
+  padding: 2rem;
+  justify-content: center;  /* Garde le centrage même en mode réduit */
+}
+
+/* --- SECTION DROITE (AUTH) --- */
+.home-right {
+  width: 40%;
+  background: #f8fafc;
+  padding: 4rem 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-left: 1px solid #e2e8f0;
+  animation: slideIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0;  /* Empêche la compression */
+}
+
+.content-container {
+  width: 100%;
+  max-width: 1100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* Centré par défaut */
+  text-align: center;
+  transition: all 0.6s ease;
+}
+
+.auth-visible .content-container {
+  align-items: flex-start;
+  text-align: left;
+  max-width: 100%;
+}
+
+/* --- LOGO --- */
+.logo-section {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.logo-box {
+  width: 45px; height: 45px;
+  background: linear-gradient(135deg, #2563eb, #1e40af);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 800; font-size: 1.2rem;
+}
+
+.logo-title { font-size: 1.8rem; font-weight: 800; color: #0f172a; }
+.logo-subtitle { color: #64748b; margin-bottom: 3rem; font-weight: 500; }
+
+/* --- HERO --- */
+.hero-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* Force le centrage des éléments enfants */
+  width: 100%;
+}
+
+.auth-visible .hero-section {
+  align-items: flex-start;
+}
+
+.hero-title {
+  font-size: 4.5rem;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.auth-visible .hero-title { font-size: 2.8rem; }
+
+.hero-highlight { color: #2563eb; }
+
+.hero-description {
+  font-size: 1.4rem;
+  color: #475569;
+  max-width: 45rem;
+  margin-bottom: 3rem;
+  line-height: 1.6;
+  margin-left: auto; /* Centrage horizontal */
+  margin-right: auto; /* Centrage horizontal */
+}
+
+.auth-visible .hero-description {
+  font-size: 1.1rem;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* --- BOUTON CTA --- */
+.cta-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.auth-visible .cta-container {
+  justify-content: flex-start;
+}
+
+.cta-button {
+  background: #2563eb;
+  color: white;
+  padding: 1.25rem 3.5rem;
+  border-radius: 100px;
+  font-weight: 700;
+  font-size: 1.3rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 20px 40px rgba(37, 99, 235, 0.25);
+  display: flex; align-items: center; gap: 15px;
+}
+
+.cta-button:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 25px 50px rgba(37, 99, 235, 0.35);
+  background: #1d4ed8;
+}
+
+/* --- CARROUSEL D'IMAGES HERO --- */
+.hero-carousel-container {
+  width: 100%;
+  max-width: 1000px;
+  margin: 4rem 0;
+  transition: all 0.6s ease;
+}
+
+.auth-visible .hero-carousel-container {
+  margin: 2rem 0;
+  max-width: 100%;
+}
+
+/* =====================================================
+   CAROUSEL 3D ROTATION (STYLE SAFFR.NETLIFY.APP)
+   AJOUT SANS SUPPRESSION DE CODE EXISTANT
+===================================================== */
+
+/* CARROUSEL 3D CIRCULAIRE */
+.carousel-wrapper {
+  width: 100%;
+  height: 400px;          /* Hauteur fixe obligatoire pour le 3D */
+  position: relative;
+  perspective: 1200px;    /* Perspective pour l'effet 3D */
+  margin: 2rem auto;
+  overflow: visible;      /* Important sinon slides coupées */
+  border-radius: 30px;
+  box-shadow: 0 40px 80px -20px rgba(0,0,0,0.2);
+}
+
+.carousel-track.carousel-circle {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  transform-style: preserve-3d;
+  animation: spin 20s linear infinite;  /* Rotation automatique */
+}
+
+.carousel-slide {
+  width: 300px;
+  height: 200px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -100px 0 0 -150px;  /* Centrage de la slide */
+  backface-visibility: hidden;
+  opacity: 1 !important;  /* Assure la visibilité des images */
+}
+
+.carousel-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  display: block;
+}
+
+@keyframes spin {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-360deg); }
+}
+
+/* --- FEATURES GRID --- */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  width: 100%;
+  margin-top: 2rem;
+}
+
+.auth-visible .features-grid {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.feature-card {
+  background: white;
+  padding: 2rem;
+  border-radius: 24px;
+  border: 1px solid #f1f5f9;
+  text-align: left;
+  transition: all 0.3s ease;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.02);
+}
+
+.feature-card:hover {
+  transform: translateY(-10px);
+  border-color: #2563eb;
+  box-shadow: 0 20px 40px rgba(37, 99, 235, 0.08);
+}
+
+.feature-icon {
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+  width: 60px; height: 60px;
+  background: #eff6ff;
+  border-radius: 15px;
+  display: flex; align-items: center; justify-content: center;
+  color: #2563eb;
+}
+
+.feature-title { font-weight: 700; color: #0f172a; margin-bottom: 0.75rem; font-size: 1.2rem; }
+.feature-description { color: #64748b; font-size: 0.95rem; line-height: 1.5; }
+
+/* --- FOOTER --- */
+.home-footer {
+  margin-top: 4rem;
+  padding-top: 2rem;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+/* --- SECTION DROITE (AUTH) --- */
+.home-right {
+  width: 40%;
+  background: #f8fafc;
+  padding: 4rem 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-left: 1px solid #e2e8f0;
+  animation: slideIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.auth-card {
+  background: white;
+  padding: 3rem;
+  border-radius: 30px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+}
+
+/* Form Elements */
+.tabs-container { display: flex; gap: 2rem; margin-bottom: 2.5rem; border-bottom: 2px solid #f1f5f9; }
+.tab-button { padding-bottom: 1rem; font-weight: 700; font-size: 1.1rem; background: none; border: none; cursor: pointer; color: #94a3b8; border-bottom: 3px solid transparent; transition: all 0.3s; }
+.tab-button.active { color: #2563eb; border-bottom-color: #2563eb; }
+.form-group { margin-bottom: 1.5rem; display: flex; flex-direction: column; text-align: left; }
+.form-label { font-weight: 600; color: #475569; margin-bottom: 0.5rem; }
+.form-input { padding: 1rem; border: 2px solid #f1f5f9; border-radius: 15px; font-size: 1rem; background: #f8fafc; transition: all 0.3s; }
+.form-input:focus { outline: none; border-color: #2563eb; background: white; }
+.form-submit { width: 100%; padding: 1.25rem; background: #2563eb; color: white; border-radius: 15px; font-weight: 700; font-size: 1.1rem; border: none; cursor: pointer; margin-top: 1rem; transition: all 0.3s; }
+.form-submit:hover { background: #1d4ed8; transform: translateY(-2px); }
+.form-switch-text { text-align: center; margin-top: 1.5rem; }
+.switch-link { background: none; border: none; color: #64748b; cursor: pointer; font-weight: 600; text-decoration: none; transition: color 0.3s; }
+.switch-link:hover { color: #2563eb; }
+
+/* --- RESPONSIVE --- */
+@media (max-width: 1200px) {
+  .hero-title { font-size: 3.5rem; }
+  .features-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .auth-visible .home-left { display: none; }
+  .auth-visible .home-right { width: 100%; }
+  .hero-title { font-size: 2.5rem; }
+  .features-grid { grid-template-columns: 1fr; }
+}
+
+/* =====================================================
+   OVERLAY POUR LE FORMULAIRE D'AUTH EN MODE AUTH-VISIBLE
+===================================================== */
+
+.auth-visible .home-wrapper {
+  position: relative;  /* Permet le positionnement absolu des enfants */
+}
+
+.auth-visible .home-left {
+  width: 100% !important;  /* Le contenu gauche prend toute la largeur */
+  position: relative;      /* Garde sa position normale */
+}
+
+.auth-visible .home-right {
+  position: absolute !important;  /* Position absolue pour superposer */
+  top: 0 !important;              /* En haut de la page */
+  left: 0 !important;             /* À gauche */
+  width: 100% !important;         /* Pleine largeur */
+  height: 100% !important;        /* Pleine hauteur */
+  background: rgba(0, 0, 0, 0.5) !important;  /* Fond semi-transparent pour masquer le dessous */
+  display: flex !important;
+  justify-content: center !important;  /* Centre horizontalement */
+  align-items: center !important;      /* Centre verticalement */
+  z-index: 1000 !important;            /* Au-dessus de tout */
+  animation: fadeIn 0.6s ease !important;  /* Animation d'apparition */
+}
+
+.auth-visible .auth-card {
+  max-width: 400px !important;  /* Limite la largeur du formulaire pour un look modal */
+  width: 90% !important;        /* Responsive */
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.error-message {
+  color: red;
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+.global-error {
+  text-align: center;
+  margin-top: 1rem;
+  font-weight: bold;
+}

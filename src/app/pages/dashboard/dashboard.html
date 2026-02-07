@@ -1,0 +1,383 @@
+<div class="dashboard-container">
+  <!-- HEADER -->
+  <header class="dashboard-header">
+    <div class="header-left">
+      <div class="header-logo">📦</div>
+      <h1 class="header-title">IRM SkillUp</h1>
+      <span class="header-subtitle">Tableau de bord étudiant</span>
+    </div>
+
+    <div class="header-right">
+      <button class="header-help-btn" (click)="showHelp()">❓</button>
+      <button class="header-avatar" (click)="showUserMenu()">
+        {{ currentUser?.fullName?.charAt(0) || 'U' }}
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+  <div class="dashboard-main">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar-left">
+      <nav class="sidebar-nav">
+        <div *ngFor="let project of projects"
+             (click)="selectProject(project)"
+             [class.active]="selectedProject?.id === project.id"
+             class="project-item">
+          <span class="project-icon">{{ project.icon }}</span>
+          <span class="project-name">{{ getProjectLabel(project.name) }}</span>
+
+        </div>
+      </nav>
+    </aside>
+
+    <!-- CENTER CONTENT -->
+    <div class="dashboard-content">
+      <div *ngIf="selectedProject">
+        <div class="content-header-row">
+          <h2 class="content-header">{{ getProjectLabel(selectedProject.name) }}</h2>
+
+          <div class="skill-adder-container">
+            <button class="add-skill-btn" (click)="toggleSkillSelector()">
+              + Ajouter une compétence
+            </button>
+
+            <div class="skill-dropdown" *ngIf="showSkillSelector">
+              <div class="dropdown-header">
+                   Compétences – {{ getProjectLabel(selectedProject.name) }}
+              </div>
+              <div class="dropdown-list">
+                <div *ngFor="let skill of getAvailableSkills()"
+                     (click)="addSkill(skill)"
+                     class="dropdown-item">
+                  {{ skill.name }}
+                </div>
+                <div *ngIf="getAvailableSkills().length === 0" class="dropdown-empty">
+                  Toutes les compétences ont été ajoutées
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KANBAN GRID -->
+        <div class="kanban-grid">
+          <ng-container *ngFor="let col of columns">
+            <div class="kanban-column">
+              <div class="column-header" [ngClass]="col.status">
+                {{ col.title }}
+              </div>
+
+              <div class="column-body">
+                <div *ngFor="let task of getTasksByStatus(col.status)"
+                     class="task-card"
+                     [ngClass]="task.status">
+
+                  <div class="task-main-info">
+                    <p class="task-title">{{ task.title }}</p>
+
+                    <div class="file-upload-zone">
+                      <label [for]="'file-' + task.id"
+                             class="upload-label"
+                             title="Téléverser un cours ou une note">
+                        📎
+                      </label>
+                      <input type="file"
+                             [id]="'file-' + task.id"
+                             (change)="onFileUpload($event, task)"
+                             style="display: none;">
+                    </div>
+                  </div>
+
+                  <!-- Liste des fichiers attachés -->
+                  <div class="attachments-list"
+                       *ngIf="task.attachments && task.attachments.length > 0">
+                    <div *ngFor="let file of task.attachments; let i = index"
+                         class="attachment-item">
+                      <span class="file-icon">📄</span>
+                      <span class="file-name clickable"
+                            (click)="openFile(file)"
+                            [title]="'Ouvrir ' + file.name">
+                        {{ file.name }}
+                      </span>
+                      <button class="remove-file"
+                              (click)="removeAttachment(task, i)">
+                        ×
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Boutons de déplacement -->
+                  <div class="task-actions">
+                    <button class="move-btn"
+                            *ngIf="task.status !== 'to-learn'"
+                            (click)="moveTask(task, 'prev')"
+                            title="Précédent">
+                      ←
+                    </button>
+                    <div class="spacer"></div>
+                    <button class="move-btn"
+                            *ngIf="task.status !== 'mastered'"
+                            (click)="moveTask(task, 'next')"
+                            title="Suivant">
+                      →
+                    </button>
+                  </div>
+
+                  <div *ngIf="col.status === 'mastered'"
+                       class="task-badge badge-completed">
+                    ✓ Terminé
+                  </div>
+                </div>
+
+                <div *ngIf="getTasksByStatus(col.status).length === 0"
+                     class="empty-state">
+                  Aucune compétence
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="sidebar-right">
+      <h3 class="sidebar-title">Vue d'ensemble des compétences</h3>
+
+      <div class="progress-circle-container">
+        <div class="progress-circle">
+          <svg viewBox="0 0 100 100">
+            <circle class="progress-circle-bg" cx="50" cy="50" r="45" />
+            <circle class="progress-circle-fill"
+                    cx="50"
+                    cy="50"
+                    r="45"
+                    [attr.stroke-dashoffset]="282.7 - (282.7 * (currentUser?.data?.skillOverviewPercentage || 0) / 100)" />
+          </svg>
+          <div class="progress-percentage">
+            {{ currentUser?.data?.skillOverviewPercentage || 0 }}%
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-container">
+        <div class="stat-row">
+          <span class="stat-label">Compétences acquises :</span>
+          <span class="stat-value">
+            {{ currentUser?.data?.skillsLearned || 0 }}
+          </span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Compétences en cours :</span>
+          <span class="stat-value">
+            {{ currentUser?.data?.skillsInProgress || 0 }}
+          </span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Temps travaillé :</span>
+          <span class="stat-value timer-active">
+            {{ currentSessionTime }}
+          </span>
+        </div>
+      </div>
+
+      <!-- BOUTON HISTORIQUE -->
+      <button (click)="toggleHistoryModal()" class="history-btn">
+        📊 Historique des sessions
+      </button>
+
+      <button (click)="logout()" class="logout-btn">
+        Déconnexion
+      </button>
+    </aside>
+  </div>
+</div>
+
+<!-- MODAL HISTORIQUE -->
+<div class="modal-overlay" *ngIf="showHistoryModal" (click)="toggleHistoryModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>📊 Historique des sessions</h3>
+      <button class="modal-close" (click)="toggleHistoryModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div *ngIf="getHistorySessions().length === 0" class="empty-history">
+        Aucune session enregistrée pour le moment.
+      </div>
+      <div *ngIf="getHistorySessions().length > 0">
+        <!-- Statistiques globales -->
+        <div class="history-stats">
+          <div class="stat-card">
+            <div class="stat-card-label">Total sessions</div>
+            <div class="stat-card-value">{{ getTotalSessions() }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Temps total</div>
+            <div class="stat-card-value">{{ getTotalTimeAllSessions() }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Moyenne/session</div>
+            <div class="stat-card-value">{{ getAverageTimePerSession() }}</div>
+          </div>
+        </div>
+
+        <!-- Liste des sessions -->
+        <div class="history-list">
+          <div *ngFor="let session of getHistorySessions()" class="history-item">
+            <div class="history-date">{{ formatDate(session.date) }}</div>
+            <div class="history-duration">{{ session.formatted }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMATION DÉCONNEXION -->
+<div class="modal-overlay" *ngIf="showLogoutConfirm" (click)="cancelLogout()">
+  <div class="modal-content modal-confirm" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>⚠️ Confirmer la déconnexion</h3>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-message">
+        Vous avez travaillé <strong>{{ currentSessionTime }}</strong> durant cette session.
+      </p>
+      <p class="confirm-message">
+        Voulez-vous vraiment vous déconnecter ?
+      </p>
+      <div class="confirm-actions">
+        <button class="btn-cancel" (click)="cancelLogout()">
+          Annuler
+        </button>
+        <button class="btn-confirm" (click)="confirmLogout()">
+          Déconnexion
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AIDE -->
+<div class="modal-overlay" *ngIf="showHelpModal" (click)="closeHelpModal()">
+  <div class="modal-content modal-help" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>🎓 Guide d'utilisation - SkillUp</h3>
+      <button class="modal-close" (click)="closeHelpModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="help-section">
+        <div class="help-icon">📌</div>
+        <div class="help-content">
+          <h4>Comment utiliser la plateforme</h4>
+          <ol class="help-steps">
+            <li>Sélectionnez un domaine (Programmation, Réseaux, Multimédia)</li>
+            <li>Cliquez sur "+ Ajouter une compétence"</li>
+            <li>Déplacez vos compétences avec les flèches ← →</li>
+            <li>Attachez vos cours avec l'icône 📎</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <div class="help-icon">📊</div>
+        <div class="help-content">
+          <h4>Les colonnes Kanban</h4>
+          <ul class="help-list">
+            <li><strong>À apprendre :</strong> Compétences que vous souhaitez acquérir</li>
+            <li><strong>En pratique :</strong> Compétences que vous pratiquez activement</li>
+            <li><strong>En cours :</strong> Compétences en cours de maîtrise</li>
+            <li><strong>Maîtrisé :</strong> Compétences que vous maîtrisez parfaitement</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <div class="help-icon">💡</div>
+        <div class="help-content">
+          <h4>Astuces</h4>
+          <ul class="help-list">
+            <li>Votre temps de travail est automatiquement enregistré</li>
+            <li>Consultez l'historique de vos sessions pour suivre votre progression</li>
+            <li>Attachez plusieurs fichiers par compétence (PDF, notes, exercices...)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="help-footer">
+        <button class="btn-primary" (click)="closeHelpModal()">J'ai compris</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PROFIL UTILISATEUR -->
+<div class="modal-overlay" *ngIf="showUserModal" (click)="closeUserModal()">
+  <div class="modal-content modal-user" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Profil Utilisateur</h3>
+      <button class="modal-close" (click)="closeUserModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <!-- Avatar et nom -->
+      <div class="user-profile-header">
+        <div class="user-avatar-large">
+          {{ currentUser?.fullName?.charAt(0) || 'U' }}
+        </div>
+        <div class="user-info">
+          <h2 class="user-name">{{ currentUser?.fullName }}</h2>
+          <p class="user-email">{{ currentUser?.email }}</p>
+        </div>
+      </div>
+
+      <!-- Séparateur -->
+      <div class="profile-divider"></div>
+
+      <!-- Statistiques -->
+      <div class="profile-section">
+        <h4 class="profile-section-title">📊 Statistiques</h4>
+        <div class="profile-stats-grid">
+          <div class="profile-stat-card">
+            <div class="profile-stat-icon">✓</div>
+            <div class="profile-stat-info">
+              <div class="profile-stat-value">{{ currentUser?.data?.skillsLearned || 0 }}</div>
+              <div class="profile-stat-label">Compétences acquises</div>
+            </div>
+          </div>
+
+          <div class="profile-stat-card">
+            <div class="profile-stat-icon">⏳</div>
+            <div class="profile-stat-info">
+              <div class="profile-stat-value">{{ currentUser?.data?.skillsInProgress || 0 }}</div>
+              <div class="profile-stat-label">En cours</div>
+            </div>
+          </div>
+
+          <div class="profile-stat-card">
+            <div class="profile-stat-icon">⏱️</div>
+            <div class="profile-stat-info">
+              <div class="profile-stat-value">{{ currentSessionTime }}</div>
+              <div class="profile-stat-label">Session actuelle</div>
+            </div>
+          </div>
+
+          <div class="profile-stat-card">
+            <div class="profile-stat-icon">📈</div>
+            <div class="profile-stat-info">
+              <div class="profile-stat-value">{{ currentUser?.data?.skillOverviewPercentage || 0 }}%</div>
+              <div class="profile-stat-label">Progression globale</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boutons d'action -->
+      <div class="profile-actions">
+        <button class="btn-secondary" (click)="closeUserModal()">
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,169 @@
+
+
+
+
+<div class="home-container">
+  <!-- Arrière-plan dynamique -->
+  <svg class="home-bg-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="blueGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#2563eb" stop-opacity="0.1" />
+        <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.2" />
+        <stop offset="100%" stop-color="#2563eb" stop-opacity="0.05" />
+      </linearGradient>
+    </defs>
+    <path d="M0,200 C480,100 1440,300 1920,150 L1920,0 L0,0 Z" fill="url(#blueGradient)" />
+  </svg>
+
+  <div class="home-wrapper" [class.auth-visible]="showAuth">
+    <!-- SECTION PRINCIPALE -->
+    <div class="home-left">
+      <div class="content-container">
+        <!-- Logo -->
+        <div class="logo-section">
+          <div class="logo-box">
+            <span class="logo-text">IRM</span>
+          </div>
+          <h1 class="logo-title">SkillUp</h1>
+        </div>
+        <p class="logo-subtitle">Plateforme de suivi des compétences</p>
+
+        <!-- Hero -->
+        <div class="hero-section">
+          <h1 class="hero-title">
+            Construisez votre profil
+            <span class="hero-highlight">professionnel</span>
+          </h1>
+          <p class="hero-description">
+            Organisez vos études, gérez vos projets et suivez votre progression en Informatique, Réseaux et Multimédia.
+          </p>
+
+          <div class="cta-container" *ngIf="!showAuth">
+            <button class="cta-button" (click)="toggleAuth()">
+              Commencer maintenant
+              <span class="cta-icon">→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Carrousel d'images Hero -->
+        <div class="hero-carousel-container">
+          <div class="carousel-wrapper">
+            <div class="carousel-track carousel-circle">
+              <div *ngFor="let image of heroImages; let i = index"
+                   class="carousel-slide"
+                   [ngStyle]="{'transform': 'rotateY(' + (i * (360 / heroImages.length)) + 'deg) translateZ(500px)'}">
+                <img [src]="image.url" [alt]="image.alt" class="carousel-image">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grille de Features -->
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">💻</div>
+            <h3 class="feature-title">Projets Techniques</h3>
+            <p class="feature-description">Programmation, réseaux et multimédia</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3 class="feature-title">Suivi de Progression</h3>
+            <p class="feature-description">Visualisez vos compétences et votre évolution</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🎯</div>
+            <h3 class="feature-title">Objectifs Clairs</h3>
+            <p class="feature-description">Définissez et atteignez vos objectifs professionnels</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🏆</div>
+            <h3 class="feature-title">Portfolio</h3>
+            <p class="feature-description">Construisez votre portfolio professionnel</p>
+          </div>
+        </div>
+
+        <div class="home-footer">
+          © 2026 IRM SkillUp. Tous droits réservés.
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION AUTH (Masquée par défaut) -->
+    <div class="home-right" *ngIf="showAuth">
+      <div class="auth-card">
+        <div class="tabs-container">
+          <button (click)="switchTab('login')" [class.active]="activeTab === 'login'" class="tab-button">Connexion</button>
+          <button (click)="switchTab('signup')" [class.active]="activeTab === 'signup'" class="tab-button">S'inscrire</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form *ngIf="activeTab === 'login'" [formGroup]="loginForm" (ngSubmit)="handleSubmit()" class="form-container">
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" formControlName="email" placeholder="vous@example.com" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mot de passe</label>
+            <input type="password" formControlName="password" placeholder="••••••••" class="form-input" />
+          </div>
+          <button type="submit" [disabled]="isLoading || loginForm.invalid" class="form-submit">
+            <span>Se connecter</span>
+          </button>
+        </form>
+
+        <!-- SIGNUP FORM -->
+        <form *ngIf="activeTab === 'signup'" [formGroup]="signupForm" (ngSubmit)="handleSubmit()" class="form-container">
+          <div class="form-group">
+            <label class="form-label">Nom Complet</label>
+            <input type="text" formControlName="fullName" placeholder="Jean Dupont" class="form-input" />
+            <!-- ERREURS POUR LE CHAMP NOM COMPLET -->
+            <div *ngIf="getSignupControl('fullName')!.invalid && getSignupControl('fullName')!.touched" class="error-message">
+              <div *ngIf="getSignupControl('fullName')!.errors?.['required']">Le nom complet est requis.</div>
+              <div *ngIf="getSignupControl('fullName')!.errors?.['minlength']">Le nom doit contenir au moins 2 caractères.</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" formControlName="email" placeholder="vous@example.com" class="form-input" />
+            <!-- ERREURS POUR LE CHAMP EMAIL -->
+            <div *ngIf="getSignupControl('email')!.invalid && getSignupControl('email')!.touched" class="error-message">
+              <div *ngIf="getSignupControl('email')!.errors?.['required']">L'email est requis.</div>
+              <div *ngIf="getSignupControl('email')!.errors?.['email']">Veuillez entrer un email valide.</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mot de passe</label>
+            <input type="password" formControlName="password" placeholder="••••••••" class="form-input" />
+            <!-- ERREURS POUR LE CHAMP MOT DE PASSE -->
+            <div *ngIf="getSignupControl('password')!.invalid && getSignupControl('password')!.touched" class="error-message">
+              <div *ngIf="getSignupControl('password')!.errors?.['required']">Le mot de passe est requis.</div>
+              <div *ngIf="getSignupControl('password')!.errors?.['minlength']">Le mot de passe doit contenir au moins 6 caractères.</div>
+            </div>
+          </div>
+<div class="form-group">
+  <label class="form-label">Confirmer le mot de passe</label>
+  <input type="password" formControlName="confirmPassword" placeholder="••••••••" class="form-input" />
+  <!-- ERREURS POUR LE CHAMP CONFIRMER LE MOT DE PASSE -->
+  <div *ngIf="getSignupControl('confirmPassword')!.touched" class="error-message">
+    <div *ngIf="getSignupControl('confirmPassword')!.errors?.['required']">La confirmation du mot de passe est requise.</div>
+    <div *ngIf="signupForm.errors?.['passwordMismatch']">Les mots de passe ne correspondent pas.</div>
+  </div>
+</div>
+          <button type="submit" [disabled]="isLoading || signupForm.invalid" class="form-submit">
+            <span>Créer un compte</span>
+          </button>
+        </form>
+
+        <!-- AFFICHAGE DES ERREURS GLOBALES (EX. : EMAIL DÉJÀ UTILISÉ) -->
+        <div *ngIf="errorMessage" class="error-message global-error">
+          {{ errorMessage }}
+        </div>
+
+        <p class="form-switch-text">
+          <button (click)="showAuth = false" class="switch-link">← Retour à l'accueil</button>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
